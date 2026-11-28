@@ -301,11 +301,21 @@ footer {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  background: #090d14;
-  color: #e8edf5;
-  border: 1px solid #26384e;
+  background: #19241d;
+  color: #e8e4d9;
+  border: 1px solid #53634f;
   border-radius: 5px;
   font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#new-project-form input:focus,
+#work-log-form input:focus,
+#work-log-form textarea:focus,
+#task-form input:focus {
+  outline: none;
+  border-color: #b69a60;
+  box-shadow: 0 0 6px #b69a6033;
 }
 #new-project-form button,
 #work-log-form button,
