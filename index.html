@@ -470,21 +470,27 @@ background:#101813;
 }
 
 #maintenance-list .task-item {
-  background: #101d2c;
-  border: 1px solid #263d58;
-  border-left: 3px solid #087cff;
+  background: #19241d;
+  border: 1px solid #53634f;
+  border-left: 3px solid #b69a60;
   border-radius: 6px;
   padding: 16px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#maintenance-list .task-item:hover {
+  background: #26382c;
+  border-color: #697a66;
 }
 
 #maintenance-list .task-item strong {
-  color: #e8edf5;
+  color: #e8e4d9;
   font-size: 13px;
   letter-spacing: 0.5px;
 }
 
 #maintenance-list .task-item p {
-  color: #7f9bb9;
+  color: #aebbaa;
   font-size: 11px;
   margin: 8px 0 0;
 }
