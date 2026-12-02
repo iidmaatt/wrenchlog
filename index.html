@@ -705,7 +705,7 @@ background:#101813;
          <button type="button" class="delete-vehicle-button" onclick="deleteVehicle()">
   DELETE VEHICLE
 </button>
-         <button type="button" class="action-button" onclick="openVehicleEditForm()">
+        <button type="button" id="edit-vehicle-button" class="action-button" onclick="openVehicleEditForm()">
   EDIT VEHICLE
 </button>
 
@@ -1173,6 +1173,7 @@ document
 
 renderProjects();
  let activeProjectKey = null;
+let activeProject = null;
 
 function openProjectDetails(project) {
   document.getElementById("project-list").hidden = true;
@@ -1182,6 +1183,7 @@ function openProjectDetails(project) {
 
   activeProjectKey = project.registration ||
     [project.make, project.model, project.year].join("_");
+ activeProject = project;
 
   document.getElementById("detail-title").textContent =
     project.make + " " + project.model;
@@ -1197,7 +1199,143 @@ function openProjectDetails(project) {
   renderWorkLog();
   renderMaintenance();
 }
-function deleteVehicle() {
+function openVehicleEditForm() {
+  if (!activeProject) return;
+
+  document.getElementById("edit-registration").value =
+    activeProject.registration || "";
+
+  document.getElementById("edit-make").value =
+    activeProject.make || "";
+
+  document.getElementById("edit-model").value =
+    activeProject.model || "";
+
+  document.getElementById("edit-year").value =
+    activeProject.year || "";
+
+  document.getElementById("edit-engine").value =
+    activeProject.engine || "";
+
+  document.getElementById("edit-mileage").value =
+    activeProject.mileage || "";
+
+  document.getElementById("edit-vehicle-form").hidden = false;
+}
+ document.getElementById("edit-vehicle-button").hidden = true;
+
+ function cancelVehicleEdit() {
+  document.getElementById("edit-vehicle-form").hidden = true;
+document.getElementById("edit-vehicle-button").hidden = true;
+ }
+
+ function saveVehicleChanges(event) {
+  event.preventDefault();
+
+  if (!activeProject || !activeProjectKey) return;
+
+  const updatedProject = {
+    registration: document.getElementById("edit-registration").value.trim(),
+    make: document.getElementById("edit-make").value.trim(),
+    model: document.getElementById("edit-model").value.trim(),
+    year: document.getElementById("edit-year").value,
+    engine: document.getElementById("edit-engine").value.trim(),
+    mileage: document.getElementById("edit-mileage").value
+  };
+
+  if (!updatedProject.make || !updatedProject.model) {
+    alert("Please enter vehicle make and model.");
+    return;
+  }
+
+  const oldKey = activeProjectKey;
+  const newKey = updatedProject.registration ||
+    [updatedProject.make, updatedProject.model, updatedProject.year].join("_");
+
+  const projects = JSON.parse(
+    localStorage.getItem("wrenchlogProjects") || "[]"
+  );
+
+  const matches = projects
+    .map((project, index) => ({ project, index }))
+    .filter(item =>
+      item.project.registration === activeProject.registration &&
+      item.project.make === activeProject.make &&
+      item.project.model === activeProject.model &&
+      item.project.year === activeProject.year &&
+      item.project.engine === activeProject.engine &&
+      item.project.mileage === activeProject.mileage
+    );
+
+  if (matches.length !== 1) {
+    alert("Could not safely identify this vehicle. No changes were saved.");
+    return;
+  }
+
+  const vehicleIndex = matches[0].index;
+
+  const keyAlreadyUsed = projects.some((project, index) => {
+    const key = project.registration ||
+      [project.make, project.model, project.year].join("_");
+
+    return index !== vehicleIndex && key === newKey;
+  });
+
+  if (keyAlreadyUsed) {
+    alert("Another vehicle already uses this registration or vehicle key.");
+    return;
+  }
+
+  const storagePrefixes = [
+    "wrenchlogTasks_",
+    "wrenchlogWork_",
+    "wrenchlogMaintenance_"
+  ];
+
+  if (newKey !== oldKey && storagePrefixes.some(prefix =>
+    localStorage.getItem(prefix + newKey) !== null
+  )) {
+    alert("Data already exists under the new vehicle key. No changes were saved.");
+    return;
+  }
+
+  projects[vehicleIndex] = updatedProject;
+
+  if (newKey !== oldKey) {
+    storagePrefixes.forEach(prefix => {
+      const oldData = localStorage.getItem(prefix + oldKey);
+
+      if (oldData !== null) {
+        localStorage.setItem(prefix + newKey, oldData);
+        localStorage.removeItem(prefix + oldKey);
+      }
+    });
+  }
+
+  localStorage.setItem("wrenchlogProjects", JSON.stringify(projects));
+
+  activeProject = updatedProject;
+  activeProjectKey = newKey;
+
+  document.getElementById("edit-vehicle-form").hidden = true;
+  document.getElementById("edit-vehicle-button").hidden = false;
+
+  document.getElementById("detail-title").textContent =
+    updatedProject.make + " " + updatedProject.model;
+
+  document.getElementById("detail-info").innerHTML = `
+    <p>Registration: ${updatedProject.registration || "Not specified"}</p>
+    <p>Year: ${updatedProject.year || "Not specified"}</p>
+    <p>Engine: ${updatedProject.engine || "Not specified"}</p>
+    <p>Mileage: ${updatedProject.mileage ? Number(updatedProject.mileage).toLocaleString("fi-FI") + " km" : "Not specified"}</p>
+  `;
+
+  renderProjects();
+  renderTasks();
+  renderWorkLog();
+  renderMaintenance();
+}
+ function deleteVehicle() {
   if (!activeProjectKey) return;
 
   const confirmed = confirm(
