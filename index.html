@@ -705,10 +705,17 @@ background:#101813;
          <button type="button" class="delete-vehicle-button" onclick="deleteVehicle()">
   DELETE VEHICLE
 </button>
-        <button type="button" id="edit-vehicle-button" class="action-button" onclick="openVehicleEditForm()">
-  EDIT VEHICLE
-</button>
+       <div class="vehicle-info-row">
+  <div id="detail-info"></div>
 
+  <button
+    type="button"
+    id="edit-vehicle-button"
+    class="edit-vehicle-button"
+    onclick="openVehicleEditForm()">
+    EDIT
+  </button>
+</div>
 <form id="edit-vehicle-form" hidden onsubmit="saveVehicleChanges(event)">
 
   <label for="edit-registration">Registration</label>
